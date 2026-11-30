@@ -1,3 +1,4 @@
+
 package ma.enset.orderservice.entities;
 
 import jakarta.persistence.*;
@@ -31,6 +32,13 @@ public class OrderView {
 
     private LocalDateTime createdAt;
 
+    // Informations de livraison
+    private LocalDateTime deliveryDate;
+
+    @Column(length = 500)
+    private String deliveryAddress;
+
+    // Lignes de commande
     @ElementCollection
     @CollectionTable(
             name = "order_lines",

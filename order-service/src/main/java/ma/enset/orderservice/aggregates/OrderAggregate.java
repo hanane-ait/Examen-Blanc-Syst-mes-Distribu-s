@@ -1,3 +1,4 @@
+
 package ma.enset.orderservice.aggregates;
 
 import ma.enset.orderservice.commands.*;
@@ -20,12 +21,25 @@ public class OrderAggregate {
 
     private String status;
 
-    // Constructeur qui traite la commande de création
+    // Constructeur obligatoire pour Axon
     public OrderAggregate() {
     }
 
+    // Création de la commande
     @CommandHandler
     public OrderAggregate(CreateOrderCommand command) {
+
+        if (command.customerId() == null) {
+            throw new IllegalArgumentException(
+                    "L'identifiant du client est obligatoire"
+            );
+        }
+
+        if (command.items() == null || command.items().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Une commande doit contenir au moins un produit"
+            );
+        }
 
         apply(new OrderCreatedEvent(
                 command.orderId(),
@@ -35,7 +49,7 @@ public class OrderAggregate {
         ));
     }
 
-    // Confirmer une commande
+    // Confirmation : CREATED -> CONFIRMED
     @CommandHandler
     public void handle(ConfirmOrderCommand command) {
 
@@ -48,7 +62,7 @@ public class OrderAggregate {
         apply(new OrderConfirmedEvent(orderId));
     }
 
-    // Annuler une commande
+    // Annulation : CREATED -> CANCELLED
     @CommandHandler
     public void handle(CancelOrderCommand command) {
 

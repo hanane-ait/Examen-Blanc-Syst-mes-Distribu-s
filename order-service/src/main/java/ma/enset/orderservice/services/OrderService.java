@@ -1,4 +1,3 @@
-
 package ma.enset.orderservice.services;
 
 import lombok.RequiredArgsConstructor;
@@ -13,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -29,7 +29,7 @@ public class OrderService {
 
         String orderId = UUID.randomUUID().toString();
 
-        // Création d'une liste modifiable pour la sérialisation Axon
+        // Transformer les lignes en OrderItemData
         List<OrderItemData> items = new ArrayList<>(
                 request.items()
                         .stream()
@@ -37,18 +37,29 @@ public class OrderService {
                                 item.sku(),
                                 item.productName(),
                                 item.quantity(),
-                                item.unitPrice()
+                                item.unitPrice(),
+                                item.discount()
                         ))
                         .toList()
         );
 
-        // Calcul du montant total
+        // Calculer le montant total après remise
         BigDecimal totalAmount = items.stream()
-                .map(item -> item.unitPrice()
-                        .multiply(BigDecimal.valueOf(item.quantity())))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .map(item -> {
 
-        // Création de la commande Axon
+                    BigDecimal subtotal = item.unitPrice()
+                            .multiply(BigDecimal.valueOf(item.quantity()));
+
+                    BigDecimal discountAmount = subtotal
+                            .multiply(item.discount())
+                            .divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP);
+
+                    return subtotal.subtract(discountAmount);
+                })
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(2, RoundingMode.HALF_UP);
+
+        // Créer la commande Axon
         CreateOrderCommand command = new CreateOrderCommand(
                 orderId,
                 request.customerId(),
@@ -86,7 +97,8 @@ public class OrderService {
                         item.getSku(),
                         item.getProductName(),
                         item.getQuantity(),
-                        item.getUnitPrice()
+                        item.getUnitPrice(),
+                        item.getDiscount()
                 ))
                 .toList();
 

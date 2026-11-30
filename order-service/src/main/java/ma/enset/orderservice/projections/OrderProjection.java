@@ -38,8 +38,8 @@ public class OrderProjection {
                     .productName(item.productName())
                     .quantity(item.quantity())
                     .unitPrice(item.unitPrice())
+                    .discount(item.discount())
                     .build();
-
             order.getItems().add(line);
         });
 

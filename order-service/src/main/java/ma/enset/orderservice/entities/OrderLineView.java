@@ -1,3 +1,4 @@
+
 package ma.enset.orderservice.entities;
 
 import jakarta.persistence.Embeddable;
@@ -20,4 +21,6 @@ public class OrderLineView {
     private Integer quantity;
 
     private BigDecimal unitPrice;
+
+    private BigDecimal discount;
 }
