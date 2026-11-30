@@ -1,4 +1,3 @@
-
 package ma.enset.orderservice.dto;
 
 import java.math.BigDecimal;
@@ -11,6 +10,8 @@ public record OrderResponse(
         String status,
         BigDecimal totalAmount,
         LocalDateTime createdAt,
+        LocalDateTime deliveryDate,
+        String deliveryAddress,
         List<OrderLineResponse> items
 ) {
 }

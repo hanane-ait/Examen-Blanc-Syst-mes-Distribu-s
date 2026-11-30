@@ -46,7 +46,6 @@ public class OrderService {
         // Calculer le montant total après remise
         BigDecimal totalAmount = items.stream()
                 .map(item -> {
-
                     BigDecimal subtotal = item.unitPrice()
                             .multiply(BigDecimal.valueOf(item.quantity()));
 
@@ -64,7 +63,9 @@ public class OrderService {
                 orderId,
                 request.customerId(),
                 items,
-                totalAmount
+                totalAmount,
+                request.deliveryDate(),
+                request.deliveryAddress()
         );
 
         commandGateway.sendAndWait(command);
@@ -74,18 +75,24 @@ public class OrderService {
 
     // Confirmer une commande
     public void confirmOrder(String orderId) {
-
-        commandGateway.sendAndWait(
-                new ConfirmOrderCommand(orderId)
-        );
+        commandGateway.sendAndWait(new ConfirmOrderCommand(orderId));
     }
 
     // Annuler une commande
     public void cancelOrder(String orderId) {
+        commandGateway.sendAndWait(new CancelOrderCommand(orderId));
+    }
 
-        commandGateway.sendAndWait(
-                new CancelOrderCommand(orderId)
-        );
+    public void prepareOrder(String orderId) {
+        commandGateway.sendAndWait(new PrepareOrderCommand(orderId));
+    }
+
+    public void shipOrder(String orderId) {
+        commandGateway.sendAndWait(new ShipOrderCommand(orderId));
+    }
+
+    public void deliverOrder(String orderId) {
+        commandGateway.sendAndWait(new DeliverOrderCommand(orderId));
     }
 
     // Convertir la projection en DTO
@@ -108,6 +115,8 @@ public class OrderService {
                 order.getStatus(),
                 order.getTotalAmount(),
                 order.getCreatedAt(),
+                order.getDeliveryDate(),
+                order.getDeliveryAddress(),
                 items
         );
     }
@@ -115,14 +124,13 @@ public class OrderService {
     // Récupérer toutes les commandes
     @Transactional(readOnly = true)
     public List<OrderResponse> getAllOrders() {
-
         return repository.findAll()
                 .stream()
                 .map(this::toResponse)
                 .toList();
     }
 
-    // Récupérer une commande par ID
+    // Récupérer une commande par son identifiant
     @Transactional(readOnly = true)
     public OrderResponse getOrderById(String id) {
 
@@ -130,7 +138,8 @@ public class OrderService {
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Commande introuvable : " + id
-                        ));
+                        )
+                );
 
         return toResponse(order);
     }
@@ -138,7 +147,6 @@ public class OrderService {
     // Récupérer les commandes d'un client
     @Transactional(readOnly = true)
     public List<OrderResponse> getOrdersByCustomer(Long customerId) {
-
         return repository.findByCustomerId(customerId)
                 .stream()
                 .map(this::toResponse)
@@ -148,7 +156,6 @@ public class OrderService {
     // Récupérer les commandes par statut
     @Transactional(readOnly = true)
     public List<OrderResponse> getOrdersByStatus(String status) {
-
         return repository.findByStatus(status.toUpperCase())
                 .stream()
                 .map(this::toResponse)

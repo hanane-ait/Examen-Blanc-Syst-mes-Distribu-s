@@ -92,4 +92,22 @@ public class OrderController {
                 Map.of("message", "Commande annulée", "orderId", id)
         );
     }
+
+    @PutMapping("/{id}/prepare")
+    public ResponseEntity<Map<String, String>> prepareOrder(@PathVariable String id) {
+        orderService.prepareOrder(id);
+        return ResponseEntity.ok(Map.of("message", "Commande en préparation", "orderId", id));
+    }
+
+    @PutMapping("/{id}/ship")
+    public ResponseEntity<Map<String, String>> shipOrder(@PathVariable String id) {
+        orderService.shipOrder(id);
+        return ResponseEntity.ok(Map.of("message", "Commande expédiée", "orderId", id));
+    }
+
+    @PutMapping("/{id}/deliver")
+    public ResponseEntity<Map<String, String>> deliverOrder(@PathVariable String id) {
+        orderService.deliverOrder(id);
+        return ResponseEntity.ok(Map.of("message", "Commande livrée", "orderId", id));
+    }
 }
